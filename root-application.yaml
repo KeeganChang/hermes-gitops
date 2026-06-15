@@ -1,0 +1,24 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: hermes-root-app
+  namespace: argocd
+  # 根应用通常不需要自动同步，保留手动点一下的仪式感，或者全自动也行
+  finalizers:
+    - resources-finalizer.argoproj.io
+spec:
+  project: default
+  source:
+    # 🔗 改为您的实际 Git 仓库地址
+    repoURL: 'https://github.com/KeeganChang/hermes-gitops.git'
+    targetRevision: HEAD
+    path: apps                  # 🎯 核心：让根应用死死盯着这个存放子应用定义的目录
+  destination:
+    server: 'https://kubernetes.default.svc' # 部署到当前 k3d 本地集群
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true               # 当 Git 删除了某个子应用，集群里同步删除
+      selfHeal: true            # 如果有人在集群里乱改，自动恢复 Git 里的配置
+    syncOptins:
+      - CreateNamespace=true    # 自动创建不存在的命名空间

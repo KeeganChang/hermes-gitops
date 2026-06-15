@@ -1,0 +1,19 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: l3-infrastructure
+  namespace: argocd
+spec:
+  project: default
+  source:
+    # 子应用可以指向同一个仓库，也可以指向不同的 Helm 官方源
+    repoURL: 'https://github.com/KeeganChang/hermes-gitops.git'
+    targetRevision: HEAD
+    path: manifests/infrastructure # 指向存放 PostgreSQL/Qdrant 真正 K8s 清单的目录
+  destination:
+    server: 'https://kubernetes.default.svc'
+    namespace: hermes-infra # 部署到基础设施独立命名空间
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
